@@ -123,21 +123,24 @@
           <form class="form-grid" id="quoteForm" action="https://tggai.app.n8n.cloud/webhook/meta-lead" method="POST">
             <input type="hidden" name="source" value="krakenconcretecoatings.com">
             <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+            <!-- Four fields, then submit (Thomas 2026-12-13). lead-path.js joins first + last into fields[name][value];
+                 n8n Map Lead Fields also reads first_name and last_name directly. -->
+            <input type="hidden" name="fields[name][value]" value="">
             <div>
-              <label for="f-name">Name</label>
-              <input id="f-name" type="text" name="fields[name][value]" required autocomplete="name">
+              <label for="f-first">First Name</label>
+              <input id="f-first" type="text" name="first_name" required autocomplete="given-name" autocapitalize="words">
+            </div>
+            <div>
+              <label for="f-last">Last Name</label>
+              <input id="f-last" type="text" name="last_name" required autocomplete="family-name" autocapitalize="words">
+            </div>
+            <div>
+              <label for="f-email">Email</label>
+              <input id="f-email" type="email" name="fields[email][value]" required autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false">
             </div>
             <div>
               <label for="f-phone">Phone</label>
-              <input id="f-phone" type="tel" name="fields[field_e62922a][value]" required autocomplete="tel">
-            </div>
-            <div class="full">
-              <label for="f-email">Email</label>
-              <input id="f-email" type="email" name="fields[email][value]" required autocomplete="email">
-            </div>
-            <div class="full">
-              <label for="f-msg">Project Details</label>
-              <textarea id="f-msg" name="fields[field_15a1024][raw_value]" placeholder="Approximate square footage, current condition, timeline…"></textarea>
+              <input id="f-phone" type="tel" name="fields[field_e62922a][value]" required autocomplete="tel" inputmode="tel">
             </div>
             <div class="full">
               <button class="btn" type="submit">Send Quote Request</button>
@@ -235,7 +238,7 @@
 
 <script src="assets/nav.js?v=20260928-form-failure-visible"></script>
 <script>window.KC_META={enabled:true,datasetId:"1266048612316219",business:"kraken-concrete-coatings"};</script>
-<script src="assets/lead-path.js?v=65773de0821b186e"></script>
+<script src="assets/lead-path.js?v=20261213-four-fields"></script>
 <script src="assets/photo-polish.js?v=20261029-original-flow" defer></script>
 <script src="assets/fg-collect.js?v=20261108" data-business="kraken-concrete-coatings" defer></script>
 <elevenlabs-convai agent-id="agent_2301m2prvs9qe90t19mpck6m072s" placement="bottom-right"></elevenlabs-convai>
