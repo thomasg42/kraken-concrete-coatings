@@ -1,0 +1,196 @@
+/* Kraken floor build. See layers3d.js.
+   Every picture in the build is a Google Gemini picture drawn into one canvas; nothing here
+   paints a surface, a coat, a tool or a light (Thomas, 2026-12-23). */
+
+.l3d-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+.cta-band .container.l3d-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); }
+.l3d-stage { min-width: 0; }
+
+/* The frame around the build. The garage behind the slab is a Gemini picture inside the canvas. */
+.l3d-studio {
+  position: relative;
+  border-radius: 18px;
+  padding: 12px 14px 14px;
+  color: #f4f1ec;
+  background: #1c1a18;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 34px 70px -28px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+.l3d-view {
+  position: relative;
+  height: clamp(250px, 46vh, 450px);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #24211e;
+}
+.l3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.l3d-meta { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; padding-top: 0.2rem; }
+.l3d-meter { display: flex; gap: 6px; }
+.l3d-meter i { width: 28px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.18); transition: background 0.3s ease; }
+.l3d-meter i.now { background: rgba(255, 122, 26, 0.55); }
+.l3d-meter i.on { background: #ff7a1a; }
+.l3d-caption { margin: 0; max-width: none; min-height: 2.9em; text-align: center; color: inherit; }
+.l3d-caption strong {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.3rem, 2.1vw, 1.8rem);
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  color: #ff8a33;
+}
+.l3d-caption span { display: block; font-size: 0.86rem; line-height: 1.4; color: rgba(244, 241, 236, 0.74); }
+
+.l3d-finish { width: 100%; display: flex; align-items: center; gap: 0.6rem; margin-top: 0.15rem; padding-top: 0.45rem; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.l3d-finish-tabs { flex: none; display: flex; padding: 2px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; }
+.l3d-finish-tab {
+  min-height: 34px;
+  padding: 0.4rem 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: rgba(255, 255, 255, 0.78);
+  font: 600 0.72rem/1 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.l3d-finish-tab:hover { color: #fff; }
+.l3d-finish-tab[aria-pressed="true"], .l3d-finish-tab[aria-pressed="true"]:hover { background: #ff7a1a; color: #141414; }
+.l3d-finish-row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 7px;
+  padding: 4px 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, #000 88%, transparent);
+}
+.l3d-finish-row::-webkit-scrollbar { display: none; }
+.l3d-swatch {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background-color: #77716a;
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.l3d-swatch:hover { transform: translateY(-2px); }
+.l3d-swatch[aria-pressed="true"] { outline: 2px solid #ff7a1a; outline-offset: 2px; }
+.l3d-finish-tab:focus-visible, .l3d-swatch:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* ---------- steps beside the build ---------- */
+[data-layers3d] .step { cursor: pointer; transition: opacity 0.3s ease; }
+[data-layers3d].is-live .step { opacity: 0.5; }
+[data-layers3d].is-live .step.is-done { opacity: 0.78; }
+[data-layers3d].is-live .step.is-active { opacity: 1; }
+[data-layers3d] .step.is-active h3 { color: var(--gold-text); }
+[data-layers3d] .step[data-n]::before { content: attr(data-n); }
+.cta-band[data-layers3d] .step.is-active h3 { color: #ff8a33; }
+
+/* ---------- pinned: the section holds while scrolling builds the floor ---------- */
+.l3d-pin { position: relative; height: 620vh; padding: 0 !important; overflow: visible !important; }
+.l3d-light { background: linear-gradient(180deg, #faf8f5, #f1eee9); border-top: 1px solid var(--line); }
+.l3d-sticky {
+  position: sticky;
+  top: var(--nav-h, 76px);
+  height: calc(100vh - var(--nav-h, 76px) - var(--tap-h, 0px));
+  height: calc(100svh - var(--nav-h, 76px) - var(--tap-h, 0px) - env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.l3d-pin .l3d-wrap { width: min(1180px, 92vw); margin-inline: auto; }
+.l3d-pin .steps { margin-top: 1rem !important; }
+.l3d-pin .step { padding: 0.7rem 0; }
+.l3d-pin .step p { max-height: 0; opacity: 0; overflow: hidden; transition: max-height 0.4s ease, opacity 0.3s ease; }
+.l3d-pin .step.is-active p { max-height: 9em; opacity: 1; }
+.l3d-hint { margin-top: 1rem; font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.6; transition: opacity 0.4s ease; }
+.l3d-pin.is-complete .l3d-hint { opacity: 0; }
+
+/* Laptops with short windows: keep everything inside the held frame. */
+@media (min-width: 861px) and (max-height: 760px) {
+  .l3d-view { height: clamp(220px, 40vh, 360px); }
+  .l3d-pin .step { padding: 0.45rem 0; }
+  .l3d-pin h2 { font-size: clamp(1.9rem, 3.4vw, 2.6rem); }
+  .l3d-hint { display: none; }
+}
+/* Desktop: keep the build clear of the floating Inky voice card in the bottom-right corner. */
+@media (min-width: 861px) and (min-height: 700px) {
+  .l3d-pin .l3d-stage { margin-bottom: clamp(0px, calc(100svh - 680px), 130px); }
+}
+@media (min-width: 861px) and (min-height: 761px) {
+  .l3d-view { height: clamp(250px, 42vh, 430px); }
+}
+
+@media (max-width: 860px) {
+  .l3d-wrap, .cta-band .container.l3d-wrap { grid-template-columns: 1fr; gap: 0.6rem; align-content: center; }
+  .l3d-pin .l3d-copy { display: contents; }
+  .l3d-pin .l3d-copy > .kicker, .l3d-pin .l3d-hint { display: none; }
+  .l3d-pin .l3d-copy > h2 { order: 0; margin: 0; font-size: clamp(1.45rem, 6.4vw, 2rem); }
+  .l3d-pin .l3d-stage { order: 1; }
+  .l3d-pin .steps { order: 2; margin-top: 0 !important; }
+  .l3d-pin .step { display: none; padding: 0.15rem 0; grid-template-columns: 46px 1fr; gap: 0.75rem; border-bottom: 0; }
+  .l3d-pin .step::before { font-size: 1.9rem; }
+  .l3d-pin .step.is-active { display: grid; }
+  .l3d-pin .step h3 { font-size: 1.3rem; }
+  .l3d-pin .step p { font-size: 0.9rem; }
+  .l3d-studio { padding: 8px 10px 10px; border-radius: 14px; }
+  .l3d-view { height: min(34svh, 270px); }
+  .l3d-caption { min-height: 2.6em; }
+  .l3d-caption strong { font-size: 1.3rem; }
+  .l3d-caption span { font-size: 0.8rem; }
+  .l3d-swatch { width: 36px; height: 36px; }
+}
+/* Phones: Inky's floating card would sit on the step text while the floor builds, so it steps
+   aside while the frame is held and comes back as soon as the section scrolls on. */
+@media (max-width: 860px), (orientation: landscape) and (max-height: 500px) {
+  html.l3d-holding elevenlabs-convai { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+}
+/* Small phones (iPhone SE and similar): drop the extras so the build and the step still fit. */
+@media (max-width: 860px) and (max-height: 640px) {
+  .l3d-pin .l3d-copy > h2, .l3d-finish { display: none; }
+  .l3d-view { height: min(32svh, 190px); }
+  .l3d-caption { min-height: 1.3em; }
+  .l3d-caption span { display: none; }
+  .l3d-pin .step p { font-size: 0.85rem; line-height: 1.45; }
+}
+
+/* Phones on their side (and any very short window): the held frame is only 200-300 px tall, so the
+   build sits beside the step it is showing, the way it does on desktop. Stacked, the picture's top
+   went under the header and the step text under the bar. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .l3d-wrap, .cta-band .container.l3d-wrap { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 0.5rem 1.5rem; align-items: center; align-content: center; }
+  .l3d-pin .l3d-copy { display: block; }
+  .l3d-pin .l3d-stage { order: 1; margin-bottom: 0; }
+  .l3d-pin .l3d-copy > .kicker, .l3d-pin .l3d-hint { display: none; }
+  .l3d-pin .l3d-copy > h2 { display: block; margin: 0 0 0.45rem; font-size: clamp(1.15rem, 3vw, 1.55rem); }
+  .l3d-pin .steps { margin-top: 0 !important; }
+  .l3d-pin .step { display: none; padding: 0; grid-template-columns: 40px 1fr; gap: 0.6rem; border-bottom: 0; }
+  .l3d-pin .step.is-active { display: grid; }
+  .l3d-pin .step::before { font-size: 1.6rem; }
+  .l3d-pin .step h3 { font-size: 1.1rem; }
+  .l3d-pin .step p { font-size: 0.84rem; line-height: 1.45; }
+  .l3d-studio { padding: 6px 8px 8px; border-radius: 12px; }
+  .l3d-view { height: calc(100svh - var(--nav-h, 76px) - var(--tap-h, 52px) - env(safe-area-inset-bottom, 0px) - 64px); min-height: 110px; }
+  .l3d-caption { min-height: 0; }
+  .l3d-caption strong { font-size: 1.1rem; }
+  .l3d-caption span, .l3d-finish { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .l3d-pin { height: auto; padding: clamp(3.5rem, 8vw, 6.5rem) 0 !important; }
+  .l3d-sticky { position: static; height: auto; overflow: visible; }
+  .l3d-pin .l3d-copy { display: block; }
+  .l3d-pin .step { display: grid !important; }
+  .l3d-pin .step p { max-height: none; opacity: 1; }
+}
