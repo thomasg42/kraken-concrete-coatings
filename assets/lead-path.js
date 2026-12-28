@@ -291,6 +291,10 @@
     var details = String(data.get(DETAILS) || '');
     var note = 'Lead ID: ' + id + '\n' + sourceLine(attr) + (qa ? '\nQA: exclude from ads' : '');
     if (details.indexOf('Lead ID: ' + id) === -1) data.set(DETAILS, (details ? details.replace(/\s+$/, '') + '\n' : '') + note);
+    if (window.FGLead && window.FGLead.asap()) {
+      data.set('asap', 'yes');
+      data.set(DETAILS, 'ASAP: needs this by the end of the day. Please call them as soon as possible.\n' + String(data.get(DETAILS) || ''));
+    }
     data.set('leadId', id);
     data.set('eventId', id);
     data.set('qa', qa ? 'true' : 'false');
@@ -330,6 +334,8 @@
         thanks.hidden = false;
         if (thanks.focus) thanks.setAttribute('tabindex', '-1');
         if (thanks.focus) thanks.focus();
+        // When an alert to Emmanuel failed, the warning on the page is the message that matters.
+        if (!warning || warning.hidden) { if (window.FGLead) window.FGLead.sent(); }
       })
       .catch(function (error) {
         if (error && error.name === 'AbortError') {
