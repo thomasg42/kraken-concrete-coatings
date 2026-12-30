@@ -1,0 +1,47 @@
+/* One-service pages (garage, driveway, patio, commercial). Loaded after kraken-3d.css.
+   The headline and first picture sit in their final place before any script runs. */
+.sp-hero { padding-bottom: clamp(2.2rem, 5vw, 4rem); }
+.sp-hero .container { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+.sp-hero h1 { font-size: clamp(2.5rem, 5.4vw, 4.5rem); text-wrap: balance; }
+.sp-hero .btn-row { margin-top: 1.7rem; }
+.sp-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.6rem; margin-bottom: 0.8rem; font-size: 0.86rem; color: var(--ink-dim); }
+.sp-crumbs a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+.sp-photo { margin: 0; overflow: hidden; border-radius: 5px; background: #ddd8d0; }
+.sp-photo img { width: 100%; height: 100%; object-fit: cover; }
+.sp-hero .sp-photo { aspect-ratio: 5 / 4; }
+.sp-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem; list-style: none; margin-top: clamp(1.8rem, 4vw, 2.8rem); }
+.sp-facts li { padding-top: 1rem; border-top: 2px solid var(--gold); }
+.sp-facts h3 { margin-bottom: 0.45rem; }
+.sp-facts p { font-size: 0.97rem; }
+.sp-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+.sp-split p + p, .sp-split h2 + p { margin-top: 1rem; }
+.sp-split .sp-photo { aspect-ratio: 4 / 3; }
+.sp-swatches { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; list-style: none; }
+.sp-swatches img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 5px; border: 1px solid var(--line); }
+.sp-swatches span { display: block; margin-top: 0.45rem; font-size: 0.9rem; color: var(--ink); }
+.sp-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+.sp-gallery .sp-photo { aspect-ratio: 4 / 5; }
+.sp-gallery figcaption, .sp-split figcaption { margin-top: 0.5rem; font-size: 0.88rem; color: var(--ink-dim); }
+.sp-gallery figure, .sp-split figure { margin: 0; }
+.sp-faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.8rem clamp(1.5rem, 4vw, 3.5rem); }
+.sp-faq h3 { margin-bottom: 0.4rem; letter-spacing: 0.03em; }
+.sp-more { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.6rem; }
+.sp-raised { background: var(--bg-raised); }
+.service-card .sp-link { display: inline-flex; align-items: center; min-height: 48px; margin-top: 0.6rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+#colors { scroll-margin-top: var(--nav-h); }
+@media (max-width: 860px) {
+  .sp-hero { padding-top: calc(var(--nav-h) + 1.6rem); }
+  .sp-hero .container, .sp-split, .sp-faq { grid-template-columns: minmax(0, 1fr); }
+  .sp-hero .sp-photo { aspect-ratio: 3 / 2; }
+  .sp-facts { grid-template-columns: minmax(0, 1fr); gap: 1.3rem; }
+}
+@media (max-width: 640px) {
+  .sp-swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sp-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sp-gallery figure:first-child { grid-column: 1 / -1; }
+  .sp-gallery figure:first-child .sp-photo { aspect-ratio: 3 / 2; }
+}
+/* Stand-ins sized to the real fonts, so nothing moves when the real ones arrive on a slow phone. */
+@font-face { font-family: "Kraken Display Stand-in"; src: local("Arial"), local("Roboto"), local("Helvetica"); size-adjust: 57.2%; ascent-override: 157.3%; descent-override: 52.4%; line-gap-override: 0%; }
+@font-face { font-family: "Kraken Text Stand-in"; src: local("Arial"), local("Roboto"), local("Helvetica"); size-adjust: 106.4%; ascent-override: 91%; descent-override: 22.7%; line-gap-override: 0%; }
+body.page-one-service { --font-display: "Bebas Neue", "Kraken Display Stand-in", sans-serif; --font-body: "Inter", "Kraken Text Stand-in", sans-serif; }
